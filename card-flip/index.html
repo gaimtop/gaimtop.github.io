@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow, noarchive"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Card Flip Mockups</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+body{margin:0;padding:24px 16px;background:#F6F4EE;color:#1C1F1E;font:15px/1.4 system-ui,sans-serif}
+h1{font-size:20px;margin:0 0 4px;text-align:center}p{margin:0 0 20px;text-align:center;color:#5B605C}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:22px}
+.col{width:340px;max-width:100%}h2{font-size:15px;margin:0 0 8px;text-align:center}
+.card{display:grid;border:1px solid #BDB8AC;border-radius:6px;background:#FFF;padding:9px 10px;cursor:pointer;font:11px/14px 'IBM Plex Mono',ui-monospace,monospace;user-select:none}
+.face{grid-area:1/1}.face.off{visibility:hidden}
+.top{display:flex;justify-content:space-between;font-weight:600;margin-bottom:4px}
+table{width:100%;border-collapse:collapse}td{padding:0 2px;height:14px;white-space:nowrap;text-align:right}
+td.c{text-align:center}td.k{text-align:left;padding-left:12px}
+.big{text-align:center;font-size:15px;font-weight:600;margin:6px 0 2px}.sub{text-align:center;color:#5B605C}
+.cols{display:flex;justify-content:center;align-items:flex-start;gap:36px;margin-top:8px}.cols table{width:38%}.cols td:first-child{text-align:left}
+.pulse{animation:pulse .35s ease-in-out}
+@keyframes pulse{0%,100%{border-color:#BDB8AC;box-shadow:0 0 0 0 #1C1F1E}45%{border-color:#1C1F1E;box-shadow:0 0 0 3px #1C1F1E}}
+.turn{animation:turn .5s ease-in-out}
+@keyframes turn{0%{transform:perspective(900px) rotateY(0)}49.9%{transform:perspective(900px) rotateY(90deg)}50%{transform:perspective(900px) rotateY(-90deg)}100%{transform:perspective(900px) rotateY(0)}}
+</style></head><body>
+<h1>Card flip mockups</h1><p>Click a card to see the back, and click again to return. The player and numbers are made up.</p>
+<div class="row">
+<div class="col"><h2>A. Your idea: border pulse</h2><div class="card" data-fx="pulse" tabindex="0" role="button" aria-label="Flip card with border pulse"></div></div>
+<div class="col"><h2>B. Departure board</h2><div class="card" data-fx="scramble" tabindex="0" role="button" aria-label="Flip card with scrambling characters"></div></div>
+<div class="col"><h2>C. Turn over</h2><div class="card" data-fx="turn" tabindex="0" role="button" aria-label="Flip card by turning it over"></div></div>
+</div>
+<script>
+const top3 = '<div class="top"><span>R</span><span>Sample Player</span><span>TEAM</span></div>';
+const rows = [['500-514','PARK?','500-514','Fat:','8'],['515-539','WP & PB','515-539','Err:','9'],['540-563','OFR','540-565','Range:','D'],['564-609','IFR','566-614','Hold:','Av/-4'],['610-634','SG','615-634','WP:','Rare'],['635-660','HF','635-660','Balk:','Rare'],['661-674','1B','661-674','Jam:','Normal'],['675-704','HF','675-704','Inj:','Iron'],['705-729','SG','705-729','Pickoff:','2'],['730-753','2B','730-753','Bat:','Rsp#1'],['754-913','SO','754-913','Bunt:','Fr/-1'],['914-930','BB','914-930','Runs:','0'],['931-999','HG','931-999','AB:','6']];
+const front = top3 + '<table><tbody><tr><td>67/79/90</td><td></td><td>46/64/60</td><td></td><td></td></tr><tr><td>vs. LH</td><td></td><td>vs. RH</td><td></td><td></td></tr>' + rows.map(r => `<tr><td>${r[0]}</td><td class="c">${r[1]}</td><td>${r[2]}</td><td class="k">${r[3]}</td><td>${r[4]}</td></tr>`).join('') + '</tbody></table>';
+const t = (a) => '<table><tbody>' + a.map(([k, v]) => `<tr><td>${k}:</td><td>${v}</td></tr>`).join('') + '</tbody></table>';
+const back = top3 + '<div class="big">12-7, 3.14 ERA</div><div class="sub">League pitching</div><div class="cols">' + t([['G',25],['GS',25],['CG',3],['SV',0],['IP','171'],['H',140],['R',66],['ER',60],['HR',14]]) + t([['WHIP','1.11'],['FIP','3.02'],['K/9','8.95'],['BB/9','2.63'],['K',170],['BB',50],['HBP',4],['WP',3]]) + '</div>';
+const rnd = (s) => s.replace(/[0-9]/g, () => Math.random() * 10 | 0).replace(/[A-Za-z]/g, () => 'ABCDEFGHJKLMNPRSTUVWXYZ'[Math.random() * 23 | 0]);
+function scramble(el) {
+  const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = []; while (w.nextNode()) nodes.push([w.currentNode, w.currentNode.data]);
+  const t0 = performance.now(), D = 450; let last = 0;
+  const step = (now) => {
+    const p = Math.min(1, (now - t0) / D);
+    if (p === 1 || now - last > 45) { last = now; nodes.forEach(([n, s], i) => { n.data = p === 1 || p > 0.3 + 0.7 * i / nodes.length ? s : rnd(s); }); }
+    if (p < 1) requestAnimationFrame(step);
+  };
+  step(t0 + 1);
+}
+for (const card of document.querySelectorAll('.card')) {
+  card.innerHTML = `<div class="face">${front}</div><div class="face off">${back}</div>`;
+  const [f, b] = card.children, fx = card.dataset.fx; let busy = false;
+  const swap = () => { f.classList.toggle('off'); b.classList.toggle('off'); };
+  const go = () => {
+    if (busy) return; busy = true; setTimeout(() => { busy = false; card.classList.remove('pulse', 'turn'); }, 520);
+    if (fx === 'turn') { card.classList.add('turn'); setTimeout(swap, 250); }
+    else { swap(); if (fx === 'pulse') card.classList.add('pulse'); else scramble(card.querySelector('.face:not(.off)')); }
+  };
+  card.addEventListener('click', go);
+  card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+}
+</script></body></html>
